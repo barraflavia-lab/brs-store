@@ -106,7 +106,10 @@
     overflow:hidden;
     display:flex;
     flex-direction:column;
+    cursor:pointer;
+    transition:border-color .15s;
   }
+  .card:hover{border-color:var(--oliva)}
   .card img{
     width:100%;
     aspect-ratio:4/3;
@@ -162,26 +165,11 @@
     background:var(--oliva);
     margin-bottom:8px;
   }
-  .qtd-area{
-    margin-top:8px;
-    padding-top:10px;
-    border-top:1px solid var(--card-borda);
-  }
-  .qtd-linha{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-  }
-  .qtd-texto{
-    font-size:12px;
-    color:var(--suave);
-    letter-spacing:.06em;
-    text-transform:uppercase;
-  }
-  .qtd-texto strong{color:var(--texto);font-size:14px}
+  .qtd{font-size:12px;color:var(--suave);letter-spacing:.06em;text-transform:uppercase}
+  .qtd strong{color:var(--texto);font-size:14px}
   .esgotado{
     display:inline-block;
+    margin-left:6px;
     padding:2px 8px;
     border-radius:4px;
     background:#5A2A2A;
@@ -190,52 +178,6 @@
     font-weight:700;
     letter-spacing:.1em;
     text-transform:uppercase;
-  }
-  .btn-link{
-    border:none;
-    background:none;
-    color:var(--oliva);
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    padding:0;
-    cursor:pointer;
-    text-decoration:underline;
-    text-underline-offset:3px;
-    font-family:var(--texto-fonte);
-  }
-  .btn-link:hover{color:#9CAC4A}
-  .qtd-editor{
-    display:none;
-    align-items:center;
-    gap:8px;
-    margin-top:10px;
-  }
-  .qtd-editor.ativo{display:flex}
-  .qtd-editor .btn-qtd{
-    width:38px;
-    height:38px;
-    border-radius:8px;
-    border:1px solid var(--card-borda);
-    background:var(--fundo);
-    color:var(--texto);
-    font-size:20px;
-    line-height:1;
-    cursor:pointer;
-  }
-  .qtd-editor .btn-qtd:hover{border-color:var(--oliva);color:var(--oliva)}
-  .qtd-editor .btn-qtd:disabled{opacity:.35;cursor:not-allowed}
-  .qtd-editor .num{
-    flex:1;
-    text-align:center;
-    font-family:var(--titulo);
-    font-weight:700;
-    font-size:22px;
-    padding:7px 0;
-    border-radius:8px;
-    background:var(--fundo);
-    border:1px solid var(--card-borda);
   }
   .vazio{
     color:var(--suave);
@@ -335,6 +277,109 @@
   .aviso{font-size:13px;color:var(--suave);margin-top:10px}
   .oculto{display:none}
 
+  .detalhe-bg{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.75);
+    z-index:50;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    overflow-y:auto;
+  }
+  .detalhe-bg.ativo{display:flex}
+  .detalhe{
+    background:var(--card);
+    border:1px solid var(--card-borda);
+    border-radius:14px;
+    width:100%;
+    max-width:520px;
+    max-height:90vh;
+    overflow-y:auto;
+    padding:20px;
+  }
+  .detalhe-topo{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .detalhe-topo h3{
+    margin:0;
+    font-family:var(--titulo);
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+  }
+  .btn-fechar{
+    background:none;
+    border:none;
+    color:var(--suave);
+    font-size:24px;
+    line-height:1;
+    cursor:pointer;
+    padding:4px 8px;
+  }
+  .btn-fechar:hover{color:var(--texto)}
+  .detalhe-foto{
+    width:100%;
+    max-height:260px;
+    object-fit:contain;
+    background:#22262A;
+    border-radius:10px;
+    display:block;
+    margin-bottom:16px;
+  }
+  .detalhe-info{margin-bottom:4px}
+  .detalhe-info .rotulo{
+    font-size:11px;
+    color:var(--suave);
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .detalhe-info .conteudo{
+    font-size:16px;
+    line-height:1.45;
+  }
+  .detalhe-info .valor{
+    font-size:26px;
+    margin-top:0;
+  }
+  .detalhe-info .valor::before{display:none}
+  .qtd-grande{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:6px;
+  }
+  .qtd-grande .btn-qtd{
+    width:44px;
+    height:44px;
+    border-radius:10px;
+    border:1px solid var(--card-borda);
+    background:var(--fundo);
+    color:var(--texto);
+    font-size:22px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .qtd-grande .btn-qtd:hover{border-color:var(--oliva);color:var(--oliva)}
+  .qtd-grande .btn-qtd:disabled{opacity:.35;cursor:not-allowed}
+  .qtd-grande .num{
+    font-family:var(--titulo);
+    font-weight:700;
+    font-size:24px;
+    min-width:40px;
+    text-align:center;
+  }
+  .detalhe-editar{margin-top:16px;padding-top:16px;border-top:1px solid var(--card-borda)}
+  .detalhe-editar .campo label{font-size:11px}
+  .detalhe-editar .campo input,.detalhe-editar .campo textarea{padding:10px 12px;font-size:14px}
+  .detalhe-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
   @media (max-width:420px){
     .marca img{height:48px;max-width:76px}
     .marca-texto h1{font-size:24px}
@@ -394,7 +439,7 @@
     <div class="campo">
       <label for="quantidade">Quantidade inicial</label>
       <input id="quantidade" type="number" min="0" step="1" value="0" inputmode="numeric">
-      <div class="aviso">Depois de salvar, você também pode ajustar a quantidade clicando no card na página.</div>
+      <div class="aviso">Depois de salvar, clique no item na página para ajustar a quantidade.</div>
     </div>
     <div class="campo">
       <label for="foto">Foto</label>
@@ -413,6 +458,57 @@
   <button class="btn btn-mini" type="button" id="btn-sair">Sair do painel</button>
 </section>
 
+<div class="detalhe-bg" id="detalhe-bg">
+  <div class="detalhe" id="detalhe">
+    <div class="detalhe-topo">
+      <h3 id="d-codigo"></h3>
+      <button class="btn-fechar" id="d-fechar" aria-label="Fechar">×</button>
+    </div>
+    <img id="d-foto" class="detalhe-foto oculto" alt="">
+    <div class="detalhe-info">
+      <div class="rotulo">Descrição</div>
+      <div class="conteudo" id="d-descricao"></div>
+    </div>
+    <div class="detalhe-info" style="margin-top:12px">
+      <div class="rotulo">Valor</div>
+      <div class="conteudo valor" id="d-valor"></div>
+    </div>
+    <div class="detalhe-info" style="margin-top:12px">
+      <div class="rotulo">Quantidade</div>
+      <div class="qtd-grande">
+        <button class="btn-qtd" id="d-menos" aria-label="Diminuir">−</button>
+        <span class="num" id="d-qtd">0</span>
+        <button class="btn-qtd" id="d-mais" aria-label="Aumentar">+</button>
+        <span class="esgotado oculto" id="d-esgotado">Esgotado</span>
+      </div>
+    </div>
+
+    <div class="detalhe-editar" id="d-editar">
+      <div class="campo">
+        <label for="d-codigo-input">Código</label>
+        <input id="d-codigo-input" type="text" maxlength="40">
+      </div>
+      <div class="campo">
+        <label for="d-descricao-input">Descrição</label>
+        <textarea id="d-descricao-input" rows="3" maxlength="500"></textarea>
+      </div>
+      <div class="campo">
+        <label for="d-valor-input">Valor (R$)</label>
+        <input id="d-valor-input" type="text" inputmode="decimal">
+      </div>
+      <div class="campo">
+        <label for="d-foto-input">Trocar foto</label>
+        <input id="d-foto-input" type="file" accept="image/*">
+      </div>
+      <div class="detalhe-acoes">
+        <button class="btn btn-primario" id="d-salvar" type="button">Salvar alterações</button>
+        <button class="btn btn-perigo" id="d-excluir" type="button">Excluir item</button>
+      </div>
+      <div class="aviso oculto" id="d-msg"></div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://jxrvehntnookxqnqdbbn.supabase.co";
@@ -424,7 +520,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
 let itens = [];
 let logado = false;
-let cardEmEdicao = null;
+let itemAberto = null;
 
 const grade = document.getElementById("grade");
 const vazio = document.getElementById("vazio");
@@ -439,6 +535,24 @@ const listaAdmin = document.getElementById("lista-admin");
 const btnCancelar = document.getElementById("btn-cancelar");
 const logoEl = document.getElementById("logo");
 const campoQtd = document.getElementById("quantidade");
+
+const detalheBg = document.getElementById("detalhe-bg");
+const dCodigo = document.getElementById("d-codigo");
+const dFoto = document.getElementById("d-foto");
+const dDescricao = document.getElementById("d-descricao");
+const dValor = document.getElementById("d-valor");
+const dQtd = document.getElementById("d-qtd");
+const dMenos = document.getElementById("d-menos");
+const dMais = document.getElementById("d-mais");
+const dEsgotado = document.getElementById("d-esgotado");
+const dEditar = document.getElementById("d-editar");
+const dCodigoInput = document.getElementById("d-codigo-input");
+const dDescricaoInput = document.getElementById("d-descricao-input");
+const dValorInput = document.getElementById("d-valor-input");
+const dFotoInput = document.getElementById("d-foto-input");
+const dSalvar = document.getElementById("d-salvar");
+const dExcluir = document.getElementById("d-excluir");
+const dMsg = document.getElementById("d-msg");
 
 function aplicarLogo(){
   if(!LOGO_URL) return;
@@ -490,6 +604,7 @@ async function carregarItens(){
   itens = data || [];
   renderGrade();
   if(logado) renderAdmin();
+  if(itemAberto) abrirDetalhe(itemAberto, false);
 }
 
 function renderGrade(){
@@ -510,7 +625,6 @@ function renderGrade(){
 
   grade.innerHTML = filtrados.map(i => {
     const q = Number(i.quantidade || 0);
-    const editando = cardEmEdicao === i.id;
     return `
     <div class="card" data-card="${i.id}">
       ${i.foto_url
@@ -519,60 +633,141 @@ function renderGrade(){
       <div class="card-corpo">
         <div class="codigo">${escaparHtml(i.codigo || "")}</div>
         <div class="descricao">${escaparHtml(i.descricao || "")}</div>
+        <div class="qtd">Qtd: <strong>${q}</strong>${q === 0 ? `<span class="esgotado">Esgotado</span>` : ""}</div>
         ${i.valor !== null && i.valor !== undefined ? `<div class="valor">${formatarValor(i.valor)}</div>` : ""}
-        <div class="qtd-area">
-          <div class="qtd-linha">
-            <div class="qtd-texto">Qtd: <strong>${q}</strong></div>
-            ${q === 0 ? `<span class="esgotado">Esgotado</span>` : ""}
-            <button class="btn-link" data-alterar="${i.id}">${editando ? "Fechar" : "Alterar quantidade"}</button>
-          </div>
-          <div class="qtd-editor ${editando ? "ativo" : ""}">
-            <button class="btn-qtd" data-qtd-menos="${i.id}" ${q <= 0 ? "disabled" : ""}>−</button>
-            <div class="num">${q}</div>
-            <button class="btn-qtd" data-qtd-mais="${i.id}">+</button>
-          </div>
-        </div>
       </div>
     </div>
   `;}).join("");
 
-  grade.querySelectorAll("[data-alterar]").forEach(b => {
-    b.addEventListener("click", () => {
-      if(!logado){
-        abrirPainelComAviso();
-        return;
-      }
-      const id = b.dataset.alterar;
-      cardEmEdicao = (cardEmEdicao === id) ? null : id;
-      renderGrade();
-    });
-  });
-
-  grade.querySelectorAll("[data-qtd-mais]").forEach(b => {
-    b.addEventListener("click", () => alterarQtd(b.dataset.qtdMais, 1));
-  });
-  grade.querySelectorAll("[data-qtd-menos]").forEach(b => {
-    b.addEventListener("click", () => alterarQtd(b.dataset.qtdMenos, -1));
+  grade.querySelectorAll("[data-card]").forEach(card => {
+    card.addEventListener("click", () => abrirDetalhe(card.dataset.card, true));
   });
 }
 
-function abrirPainelComAviso(){
-  painel.classList.add("ativo");
-  erroSenha.textContent = "Entre com a senha para alterar quantidades.";
-  erroSenha.classList.remove("oculto");
-  window.scrollTo({ top: painel.offsetTop, behavior:"smooth" });
-}
-
-async function alterarQtd(id, delta){
+function abrirDetalhe(id, rolar){
   const item = itens.find(i => i.id === id);
+  if(!item) return;
+  itemAberto = id;
+
+  dCodigo.textContent = item.codigo || "";
+  dDescricao.textContent = item.descricao || "";
+  dValor.textContent = formatarValor(item.valor) || "—";
+  const q = Number(item.quantidade || 0);
+  dQtd.textContent = q;
+  dMenos.disabled = q <= 0;
+  dEsgotado.classList.toggle("oculto", q > 0);
+
+  if(item.foto_url){
+    dFoto.src = item.foto_url;
+    dFoto.classList.remove("oculto");
+  } else {
+    dFoto.classList.add("oculto");
+  }
+
+  if(logado){
+    dEditar.classList.remove("oculto");
+    dCodigoInput.value = item.codigo || "";
+    dDescricaoInput.value = item.descricao || "";
+    dValorInput.value = item.valor !== null && item.valor !== undefined
+      ? String(item.valor).replace(".", ",")
+      : "";
+    dFotoInput.value = "";
+    dMsg.classList.add("oculto");
+  } else {
+    dEditar.classList.add("oculto");
+  }
+
+  detalheBg.classList.add("ativo");
+  document.body.style.overflow = "hidden";
+  if(rolar) document.getElementById("detalhe").scrollTop = 0;
+}
+
+function fecharDetalhe(){
+  detalheBg.classList.remove("ativo");
+  document.body.style.overflow = "";
+  itemAberto = null;
+}
+
+async function alterarQtdDetalhe(delta){
+  if(!itemAberto) return;
+  const item = itens.find(i => i.id === itemAberto);
   if(!item) return;
   const atual = Number(item.quantidade || 0);
   const nova = Math.max(0, atual + delta);
   if(nova === atual) return;
-  const { error } = await sb.from("itens").update({ quantidade: nova }).eq("id", id);
+  const { error } = await sb.from("itens").update({ quantidade: nova }).eq("id", itemAberto);
   if(error){ alert("Erro ao alterar quantidade: " + error.message); return; }
   await carregarItens();
 }
+
+async function enviarFoto(arquivo){
+  const extensao = (arquivo.name.split(".").pop() || "jpg").toLowerCase();
+  const nome = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.${extensao}`;
+  const { error } = await sb.storage.from("fotos").upload(nome, arquivo, { upsert:false });
+  if(error) throw new Error(error.message);
+  const { data } = sb.storage.from("fotos").getPublicUrl(nome);
+  return data.publicUrl;
+}
+
+function mostrarDetalheMsg(texto, tipo){
+  dMsg.textContent = texto;
+  dMsg.style.color = tipo === "erro" ? "#FF8F8F" : "#8A9A3B";
+  dMsg.classList.remove("oculto");
+  setTimeout(() => dMsg.classList.add("oculto"), 4000);
+}
+
+dMenos.addEventListener("click", () => alterarQtdDetalhe(-1));
+dMais.addEventListener("click", () => alterarQtdDetalhe(1));
+document.getElementById("d-fechar").addEventListener("click", fecharDetalhe);
+detalheBg.addEventListener("click", e => { if(e.target === detalheBg) fecharDetalhe(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") fecharDetalhe(); });
+
+dSalvar.addEventListener("click", async () => {
+  if(!itemAberto) return;
+  const item = itens.find(i => i.id === itemAberto);
+  if(!item) return;
+  dSalvar.disabled = true;
+  dSalvar.textContent = "Salvando...";
+  try {
+    const codigo = dCodigoInput.value.trim();
+    const descricao = dDescricaoInput.value.trim();
+    const valor = parseValor(dValorInput.value);
+    const qtdTexto = dQtd.textContent;
+    const quantidade = Math.max(0, parseInt(qtdTexto, 10) || 0);
+    const arquivo = dFotoInput.files[0];
+
+    const dados = { codigo, descricao, valor, quantidade };
+    if(arquivo){
+      const fotoNova = await enviarFoto(arquivo);
+      dados.foto_url = fotoNova;
+      if(item.foto_url) await apagarFotoDoBucket(item.foto_url);
+    }
+
+    const { error } = await sb.from("itens").update(dados).eq("id", itemAberto);
+    if(error){
+      if(dados.foto_url) await apagarFotoDoBucket(dados.foto_url);
+      throw new Error(error.message);
+    }
+    await carregarItens();
+    mostrarDetalheMsg("Alterações salvas.", "ok");
+  } catch(err){
+    mostrarDetalheMsg("Erro: " + err.message, "erro");
+  } finally {
+    dSalvar.disabled = false;
+    dSalvar.textContent = "Salvar alterações";
+  }
+});
+
+dExcluir.addEventListener("click", async () => {
+  if(!itemAberto) return;
+  if(!confirm("Excluir este item?")) return;
+  const item = itens.find(i => i.id === itemAberto);
+  if(item && item.foto_url) await apagarFotoDoBucket(item.foto_url);
+  const { error } = await sb.from("itens").delete().eq("id", itemAberto);
+  if(error){ alert("Erro ao excluir: " + error.message); return; }
+  fecharDetalhe();
+  await carregarItens();
+});
 
 function renderAdmin(){
   if(itens.length === 0){
@@ -624,15 +819,6 @@ async function excluirItem(id){
   await carregarItens();
 }
 
-async function enviarFoto(arquivo){
-  const extensao = (arquivo.name.split(".").pop() || "jpg").toLowerCase();
-  const nome = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.${extensao}`;
-  const { error } = await sb.storage.from("fotos").upload(nome, arquivo, { upsert:false });
-  if(error) throw new Error(error.message);
-  const { data } = sb.storage.from("fotos").getPublicUrl(nome);
-  return data.publicUrl;
-}
-
 function limparFormulario(){
   document.getElementById("item-id").value = "";
   document.getElementById("codigo").value = "";
@@ -660,7 +846,7 @@ formLogin.addEventListener("submit", e => {
     document.getElementById("titulo-painel").textContent = "Gerenciar itens";
     document.getElementById("senha").value = "";
     renderAdmin();
-    renderGrade();
+    if(itemAberto) abrirDetalhe(itemAberto, false);
   } else {
     erroSenha.textContent = "Senha incorreta.";
     erroSenha.classList.remove("oculto");
@@ -669,12 +855,11 @@ formLogin.addEventListener("submit", e => {
 
 btnSair.addEventListener("click", () => {
   logado = false;
-  cardEmEdicao = null;
   formLogin.classList.remove("oculto");
   formItem.classList.add("oculto");
   document.getElementById("titulo-painel").textContent = "Entrar no painel";
   limparFormulario();
-  renderGrade();
+  if(itemAberto) abrirDetalhe(itemAberto, false);
 });
 
 btnCancelar.addEventListener("click", limparFormulario);
