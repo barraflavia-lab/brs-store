@@ -4,43 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BRS Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --fundo:#0f1115;
-    --card:#181b22;
-    --borda:#272b35;
-    --texto:#e8eaf0;
-    --suave:#9aa2b1;
-    --destaque:#3ecf8e;
+    --fundo:#14161A;
+    --card:#1E2022;
+    --card-borda:#2E3135;
+    --texto:#E8EAE0;
+    --suave:#9AA0A6;
+    --oliva:#8A9A3B;
+    --oliva-escuro:#5F6B2A;
+    --preto:#0D0E0F;
+    --titulo:'Oswald',sans-serif;
+    --texto-fonte:'Inter',sans-serif;
   }
   *{box-sizing:border-box}
   body{
     margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-family:var(--texto-fonte);
     background:var(--fundo);
     color:var(--texto);
   }
+
   header{
-    padding:24px 20px 16px;
-    border-bottom:1px solid var(--borda);
     position:sticky;
     top:0;
-    background:var(--fundo);
     z-index:10;
+    background:var(--fundo);
+    border-bottom:1px solid var(--card-borda);
+    padding:20px 20px 16px;
   }
-  h1{margin:0 0 12px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+  .topo{
+    max-width:1200px;
+    margin:0 auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .marca{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .marca h1{
+    margin:0;
+    font-family:var(--titulo);
+    font-weight:700;
+    font-size:30px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--texto);
+    line-height:1;
+  }
+  .marca span{
+    font-family:var(--titulo);
+    font-weight:500;
+    font-size:15px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--oliva);
+  }
+  .marca::before{
+    content:"";
+    width:6px;
+    height:24px;
+    background:var(--oliva);
+    display:inline-block;
+    margin-right:4px;
+    align-self:center;
+  }
   .busca{
     width:100%;
     padding:12px 14px;
-    border-radius:10px;
-    border:1px solid var(--borda);
+    border-radius:8px;
+    border:1px solid var(--card-borda);
     background:var(--card);
     color:var(--texto);
     font-size:15px;
+    font-family:var(--texto-fonte);
     outline:none;
   }
-  .busca:focus{border-color:var(--destaque)}
-  main{padding:20px;max-width:1200px;margin:0 auto}
+  .busca:focus{border-color:var(--oliva)}
+  .busca::placeholder{color:var(--suave)}
+
+  main{max-width:1200px;margin:0 auto;padding:20px}
   .grade{
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
@@ -48,8 +97,8 @@
   }
   .card{
     background:var(--card);
-    border:1px solid var(--borda);
-    border-radius:14px;
+    border:1px solid var(--card-borda);
+    border-radius:10px;
     overflow:hidden;
     display:flex;
     flex-direction:column;
@@ -58,72 +107,152 @@
     width:100%;
     aspect-ratio:4/3;
     object-fit:cover;
-    background:#22262f;
     display:block;
+    background:#22262A;
   }
   .sem-foto{
     width:100%;
     aspect-ratio:4/3;
-    background:#22262f;
+    background:#22262A;
     display:flex;
     align-items:center;
     justify-content:center;
     color:var(--suave);
     font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
   }
-  .card-corpo{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
-  .codigo{font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.06em}
-  .descricao{font-size:15px;line-height:1.4;flex:1}
-  .valor{font-size:18px;font-weight:700;color:var(--destaque);margin-top:4px}
-  .vazio{color:var(--suave);text-align:center;padding:60px 20px}
+  .card-corpo{
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex:1;
+    border-top:2px solid var(--oliva-escuro);
+  }
+  .codigo{
+    font-size:12px;
+    color:var(--oliva);
+    font-weight:700;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+  }
+  .descricao{
+    font-size:15px;
+    line-height:1.45;
+    flex:1;
+  }
+  .valor{
+    font-family:var(--titulo);
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:.02em;
+    color:var(--texto);
+    margin-top:6px;
+  }
+  .valor::before{
+    content:"";
+    display:block;
+    width:28px;
+    height:3px;
+    background:var(--oliva);
+    margin-bottom:8px;
+  }
+  .vazio{
+    color:var(--suave);
+    text-align:center;
+    padding:60px 20px;
+    font-size:15px;
+  }
+
   .rodape-acoes{
     max-width:1200px;
     margin:0 auto;
     padding:0 20px 40px;
-    text-align:center;
   }
   .btn{
     display:inline-block;
     padding:11px 18px;
-    border-radius:10px;
-    border:1px solid var(--borda);
+    border-radius:8px;
+    border:1px solid var(--card-borda);
     background:var(--card);
     color:var(--texto);
     font-size:14px;
+    font-family:var(--texto-fonte);
+    font-weight:500;
     cursor:pointer;
     text-decoration:none;
   }
-  .btn:hover{border-color:var(--destaque)}
-  .btn-primario{background:var(--destaque);border-color:var(--destaque);color:#07130d;font-weight:700}
+  .btn:hover{border-color:var(--oliva)}
+  .btn-primario{
+    background:var(--oliva);
+    border-color:var(--oliva);
+    color:var(--preto);
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  .btn-primario:hover{background:#9CAC4A;border-color:#9CAC4A}
+
   .painel{display:none;padding:20px;max-width:720px;margin:0 auto}
   .painel.ativo{display:block}
+  .painel h2{
+    font-family:var(--titulo);
+    font-weight:700;
+    font-size:24px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    margin:0 0 18px;
+  }
   .campo{margin-bottom:14px}
-  .campo label{display:block;font-size:13px;color:var(--suave);margin-bottom:6px}
+  .campo label{
+    display:block;
+    font-size:12px;
+    color:var(--suave);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:6px;
+  }
   .campo input,.campo textarea{
     width:100%;
     padding:11px 13px;
-    border-radius:10px;
-    border:1px solid var(--borda);
+    border-radius:8px;
+    border:1px solid var(--card-borda);
     background:var(--card);
     color:var(--texto);
     font-size:15px;
+    font-family:var(--texto-fonte);
     outline:none;
-    font-family:inherit;
   }
-  .campo input:focus,.campo textarea:focus{border-color:var(--destaque)}
-  .linha-itens{border-top:1px solid var(--borda);margin-top:24px;padding-top:16px}
+  .campo input:focus,.campo textarea:focus{border-color:var(--oliva)}
+  .linha-itens{
+    border-top:1px solid var(--card-borda);
+    margin-top:24px;
+    padding-top:16px;
+  }
   .item-admin{
     display:flex;
     gap:12px;
     align-items:center;
     padding:10px 0;
-    border-bottom:1px solid var(--borda);
+    border-bottom:1px solid var(--card-borda);
   }
-  .item-admin img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#22262f}
+  .item-admin img{
+    width:52px;
+    height:52px;
+    object-fit:cover;
+    border-radius:6px;
+    background:#22262A;
+  }
   .item-admin .info{flex:1;font-size:14px}
   .item-admin .info small{display:block;color:var(--suave);font-size:12px}
-  .btn-mini{padding:6px 10px;font-size:12px}
-  .btn-perigo{border-color:#5a2a2a;color:#ff8f8f}
+  .btn-mini{
+    padding:6px 10px;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+  }
+  .btn-perigo{border-color:#5A2A2A;color:#FF8F8F}
   .aviso{font-size:13px;color:var(--suave);margin-top:10px}
   .oculto{display:none}
 </style>
@@ -131,8 +260,13 @@
 <body>
 
 <header>
-  <h1 id="titulo">BRS Store</h1>
-  <input id="busca" class="busca" type="search" placeholder="Buscar por código ou descrição...">
+  <div class="topo">
+    <div class="marca">
+      <h1>BRS</h1>
+      <span>Store</span>
+    </div>
+    <input id="busca" class="busca" type="search" placeholder="Buscar por código ou descrição...">
+  </div>
 </header>
 
 <main>
@@ -185,7 +319,6 @@
   </form>
 
   <button class="btn btn-mini" type="button" id="btn-sair">Sair do painel</button>
-  <div class="aviso">Para publicar esta página: suba o arquivo index.html no Netlify Drop ou no GitHub Pages.</div>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -278,7 +411,7 @@ function renderAdmin(){
   }
   listaAdmin.innerHTML = itens.map(i => `
     <div class="item-admin">
-      ${i.foto_url ? `<img src="${escaparHtml(i.foto_url)}" alt="">` : `<div class="item-admin" style="width:52px;height:52px"></div>`}
+      ${i.foto_url ? `<img src="${escaparHtml(i.foto_url)}" alt="">` : `<div style="width:52px;height:52px;background:#22262A;border-radius:6px"></div>`}
       <div class="info">
         ${escaparHtml(i.codigo || "")}
         <small>${escaparHtml(i.descricao || "")} ${i.valor ? "· " + formatarValor(i.valor) : ""}</small>
@@ -348,7 +481,7 @@ function limparFormulario(){
 
 function mostrarMsg(texto, tipo){
   msgPainel.textContent = texto;
-  msgPainel.style.color = tipo === "erro" ? "#ff8f8f" : "#3ecf8e";
+  msgPainel.style.color = tipo === "erro" ? "#FF8F8F" : "#8A9A3B";
   msgPainel.classList.remove("oculto");
   setTimeout(() => msgPainel.classList.add("oculto"), 4000);
 }
@@ -418,9 +551,6 @@ formItem.addEventListener("submit", async e => {
 busca.addEventListener("input", renderGrade);
 document.getElementById("abrir-painel").addEventListener("click", () => {
   painel.classList.add("ativo");
-});
-document.getElementById("btn-sair").addEventListener("click", () => {
-  if(!logado) painel.classList.remove("ativo");
 });
 
 carregarItens();
