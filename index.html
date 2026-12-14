@@ -34,7 +34,7 @@
     z-index:10;
     background:var(--fundo);
     border-bottom:1px solid var(--card-borda);
-    padding:20px 20px 16px;
+    padding:16px 20px 14px;
   }
   .topo{
     max-width:1200px;
@@ -45,35 +45,39 @@
   }
   .marca{
     display:flex;
-    align-items:baseline;
-    gap:8px;
+    align-items:center;
+    gap:12px;
   }
-  .marca h1{
+  .marca img{
+    height:58px;
+    width:auto;
+    max-width:96px;
+    object-fit:contain;
+    display:block;
+    border-radius:6px;
+  }
+  .marca-texto{
+    display:flex;
+    flex-direction:column;
+    line-height:1;
+  }
+  .marca-texto h1{
     margin:0;
     font-family:var(--titulo);
     font-weight:700;
-    font-size:30px;
+    font-size:28px;
     letter-spacing:.04em;
     text-transform:uppercase;
     color:var(--texto);
-    line-height:1;
   }
-  .marca span{
+  .marca-texto span{
     font-family:var(--titulo);
     font-weight:500;
-    font-size:15px;
-    letter-spacing:.18em;
+    font-size:13px;
+    letter-spacing:.2em;
     text-transform:uppercase;
     color:var(--oliva);
-  }
-  .marca::before{
-    content:"";
-    width:6px;
-    height:24px;
-    background:var(--oliva);
-    display:inline-block;
-    margin-right:4px;
-    align-self:center;
+    margin-top:3px;
   }
   .busca{
     width:100%;
@@ -255,6 +259,11 @@
   .btn-perigo{border-color:#5A2A2A;color:#FF8F8F}
   .aviso{font-size:13px;color:var(--suave);margin-top:10px}
   .oculto{display:none}
+
+  @media (max-width:420px){
+    .marca img{height:48px;max-width:76px}
+    .marca-texto h1{font-size:24px}
+  }
 </style>
 </head>
 <body>
@@ -262,8 +271,11 @@
 <header>
   <div class="topo">
     <div class="marca">
-      <h1>BRS</h1>
-      <span>Store</span>
+      <img id="logo" alt="Logo BRS Store" class="oculto">
+      <div class="marca-texto">
+        <h1>BRS</h1>
+        <span>Store</span>
+      </div>
     </div>
     <input id="busca" class="busca" type="search" placeholder="Buscar por código ou descrição...">
   </div>
@@ -307,7 +319,7 @@
     <div class="campo">
       <label for="foto">Foto</label>
       <input id="foto" type="file" accept="image/*">
-      <div class="aviso">Escolha uma foto nova para trocar a atual.</div>
+      <div class="aviso">Escolha uma foto nova para trocar a atual. Se não escolher, a atual é mantida.</div>
     </div>
     <button class="btn btn-primario" type="submit" id="btn-salvar">Salvar item</button>
     <button class="btn" type="button" id="btn-cancelar">Limpar</button>
@@ -326,6 +338,7 @@
 const SUPABASE_URL = "https://jxrvehntnookxqnqdbbn.supabase.co";
 const SUPABASE_ANON = "sb_publishable_zYrZX3kuguBLRuN5SifvWQ_mxMxPKmZ";
 const SENHA_PAINEL = "Fbarra1204";
+const LOGO_URL = "https://jxrvehntnookxqnqdbbn.supabase.co/storage/v1/object/public/fotos/COLE_O_NOME_DA_LOGO_AQUI.png";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
@@ -343,6 +356,14 @@ const msgPainel = document.getElementById("msg-painel");
 const btnSair = document.getElementById("btn-sair");
 const listaAdmin = document.getElementById("lista-admin");
 const btnCancelar = document.getElementById("btn-cancelar");
+const logoEl = document.getElementById("logo");
+
+function aplicarLogo(){
+  if(!LOGO_URL || LOGO_URL.indexOf("COLE_O_NOME") !== -1) return;
+  logoEl.src = LOGO_URL;
+  logoEl.classList.remove("oculto");
+  logoEl.onerror = () => logoEl.classList.add("oculto");
+}
 
 function formatarValor(v){
   if(v === null || v === undefined || v === "") return "";
@@ -360,6 +381,21 @@ function parseValor(texto){
 
 function escaparHtml(t){
   return String(t || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function extrairCaminhoFoto(url){
+  if(!url) return null;
+  const marcador = "/object/public/fotos/";
+  const pos = url.indexOf(marcador);
+  if(pos === -1) return null;
+  return decodeURIComponent(url.slice(pos + marcador.length));
+}
+
+async function apagarFotoDoBucket(url){
+  const caminho = extrairCaminhoFoto(url);
+  if(!caminho) return;
+  const { error } = await sb.storage.from("fotos").remove([caminho]);
+  if(error) console.warn("Não foi possível apagar a foto antiga:", error.message);
 }
 
 async function carregarItens(){
@@ -445,20 +481,10 @@ function editarItem(id){
 async function excluirItem(id){
   if(!confirm("Excluir este item?")) return;
   const item = itens.find(i => i.id === id);
-  if(item && item.foto_url){
-    const caminho = extrairCaminhoFoto(item.foto_url);
-    if(caminho) await sb.storage.from("fotos").remove([caminho]);
-  }
+  if(item && item.foto_url) await apagarFotoDoBucket(item.foto_url);
   const { error } = await sb.from("itens").delete().eq("id", id);
   if(error){ alert("Erro ao excluir: " + error.message); return; }
   await carregarItens();
-}
-
-function extrairCaminhoFoto(url){
-  const marcador = "/object/public/fotos/";
-  const pos = url.indexOf(marcador);
-  if(pos === -1) return null;
-  return decodeURIComponent(url.slice(pos + marcador.length));
 }
 
 async function enviarFoto(arquivo){
@@ -524,17 +550,30 @@ formItem.addEventListener("submit", async e => {
     const valor = parseValor(document.getElementById("valor").value);
     const arquivo = document.getElementById("foto").files[0];
 
-    let foto_url = null;
-    if(arquivo) foto_url = await enviarFoto(arquivo);
-
     if(id){
+      const antigo = itens.find(i => i.id === id);
+      const fotoAntiga = antigo ? antigo.foto_url : null;
       const dados = { codigo, descricao, valor };
-      if(foto_url) dados.foto_url = foto_url;
+
+      if(arquivo){
+        const fotoNova = await enviarFoto(arquivo);
+        dados.foto_url = fotoNova;
+        if(fotoAntiga) await apagarFotoDoBucket(fotoAntiga);
+      }
+
       const { error } = await sb.from("itens").update(dados).eq("id", id);
-      if(error) throw new Error(error.message);
+      if(error){
+        if(dados.foto_url) await apagarFotoDoBucket(dados.foto_url);
+        throw new Error(error.message);
+      }
     } else {
+      let foto_url = null;
+      if(arquivo) foto_url = await enviarFoto(arquivo);
       const { error } = await sb.from("itens").insert({ codigo, descricao, valor, foto_url });
-      if(error) throw new Error(error.message);
+      if(error){
+        if(foto_url) await apagarFotoDoBucket(foto_url);
+        throw new Error(error.message);
+      }
     }
 
     limparFormulario();
@@ -553,6 +592,7 @@ document.getElementById("abrir-painel").addEventListener("click", () => {
   painel.classList.add("ativo");
 });
 
+aplicarLogo();
 carregarItens();
 </script>
 </body>
