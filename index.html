@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRS Store</title>
+<style>
+  :root{
+    --fundo:#0f1115;
+    --card:#181b22;
+    --borda:#272b35;
+    --texto:#e8eaf0;
+    --suave:#9aa2b1;
+    --destaque:#3ecf8e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--fundo);
+    color:var(--texto);
+  }
+  header{
+    padding:24px 20px 16px;
+    border-bottom:1px solid var(--borda);
+    position:sticky;
+    top:0;
+    background:var(--fundo);
+    z-index:10;
+  }
+  h1{margin:0 0 12px;font-size:22px;font-weight:700;letter-spacing:-.02em}
+  .busca{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid var(--borda);
+    background:var(--card);
+    color:var(--texto);
+    font-size:15px;
+    outline:none;
+  }
+  .busca:focus{border-color:var(--destaque)}
+  main{padding:20px;max-width:1200px;margin:0 auto}
+  .grade{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--borda);
+    border-radius:14px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .card img{
+    width:100%;
+    aspect-ratio:4/3;
+    object-fit:cover;
+    background:#22262f;
+    display:block;
+  }
+  .sem-foto{
+    width:100%;
+    aspect-ratio:4/3;
+    background:#22262f;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--suave);
+    font-size:13px;
+  }
+  .card-corpo{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .codigo{font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.06em}
+  .descricao{font-size:15px;line-height:1.4;flex:1}
+  .valor{font-size:18px;font-weight:700;color:var(--destaque);margin-top:4px}
+  .vazio{color:var(--suave);text-align:center;padding:60px 20px}
+  .rodape-acoes{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 20px 40px;
+    text-align:center;
+  }
+  .btn{
+    display:inline-block;
+    padding:11px 18px;
+    border-radius:10px;
+    border:1px solid var(--borda);
+    background:var(--card);
+    color:var(--texto);
+    font-size:14px;
+    cursor:pointer;
+    text-decoration:none;
+  }
+  .btn:hover{border-color:var(--destaque)}
+  .btn-primario{background:var(--destaque);border-color:var(--destaque);color:#07130d;font-weight:700}
+  .painel{display:none;padding:20px;max-width:720px;margin:0 auto}
+  .painel.ativo{display:block}
+  .campo{margin-bottom:14px}
+  .campo label{display:block;font-size:13px;color:var(--suave);margin-bottom:6px}
+  .campo input,.campo textarea{
+    width:100%;
+    padding:11px 13px;
+    border-radius:10px;
+    border:1px solid var(--borda);
+    background:var(--card);
+    color:var(--texto);
+    font-size:15px;
+    outline:none;
+    font-family:inherit;
+  }
+  .campo input:focus,.campo textarea:focus{border-color:var(--destaque)}
+  .linha-itens{border-top:1px solid var(--borda);margin-top:24px;padding-top:16px}
+  .item-admin{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    padding:10px 0;
+    border-bottom:1px solid var(--borda);
+  }
+  .item-admin img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#22262f}
+  .item-admin .info{flex:1;font-size:14px}
+  .item-admin .info small{display:block;color:var(--suave);font-size:12px}
+  .btn-mini{padding:6px 10px;font-size:12px}
+  .btn-perigo{border-color:#5a2a2a;color:#ff8f8f}
+  .aviso{font-size:13px;color:var(--suave);margin-top:10px}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="titulo">BRS Store</h1>
+  <input id="busca" class="busca" type="search" placeholder="Buscar por código ou descrição...">
+</header>
+
+<main>
+  <div id="grade" class="grade"></div>
+  <div id="vazio" class="vazio oculto">Nenhum item cadastrado ainda.</div>
+</main>
+
+<div class="rodape-acoes" id="rodape-acoes">
+  <a href="#painel" class="btn" id="abrir-painel">Gerenciar itens</a>
+</div>
+
+<section id="painel" class="painel">
+  <h2 id="titulo-painel">Entrar no painel</h2>
+
+  <form id="form-login">
+    <div class="campo">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primario" type="submit">Entrar</button>
+    <div class="aviso oculto" id="erro-senha">Senha incorreta.</div>
+  </form>
+
+  <form id="form-item" class="oculto">
+    <input type="hidden" id="item-id">
+    <div class="campo">
+      <label for="codigo">Código</label>
+      <input id="codigo" type="text" required maxlength="40">
+    </div>
+    <div class="campo">
+      <label for="descricao">Descrição</label>
+      <textarea id="descricao" rows="3" required maxlength="500"></textarea>
+    </div>
+    <div class="campo">
+      <label for="valor">Valor (R$)</label>
+      <input id="valor" type="text" inputmode="decimal" placeholder="0,00">
+    </div>
+    <div class="campo">
+      <label for="foto">Foto</label>
+      <input id="foto" type="file" accept="image/*">
+      <div class="aviso">Escolha uma foto nova para trocar a atual.</div>
+    </div>
+    <button class="btn btn-primario" type="submit" id="btn-salvar">Salvar item</button>
+    <button class="btn" type="button" id="btn-cancelar">Limpar</button>
+    <div class="aviso oculto" id="msg-painel"></div>
+
+    <div class="linha-itens">
+      <div id="lista-admin"></div>
+    </div>
+  </form>
+
+  <button class="btn btn-mini" type="button" id="btn-sair">Sair do painel</button>
+  <div class="aviso">Para publicar esta página: suba o arquivo index.html no Netlify Drop ou no GitHub Pages.</div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://jxrvehntnookxqnqdbbn.supabase.co";
+const SUPABASE_ANON = "sb_publishable_zYrZX3kuguBLRuN5SifvWQ_mxMxPKmZ";
+const SENHA_PAINEL = "Fbarra1204";
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+let itens = [];
+let logado = false;
+
+const grade = document.getElementById("grade");
+const vazio = document.getElementById("vazio");
+const busca = document.getElementById("busca");
+const painel = document.getElementById("painel");
+const formLogin = document.getElementById("form-login");
+const formItem = document.getElementById("form-item");
+const erroSenha = document.getElementById("erro-senha");
+const msgPainel = document.getElementById("msg-painel");
+const btnSair = document.getElementById("btn-sair");
+const listaAdmin = document.getElementById("lista-admin");
+const btnCancelar = document.getElementById("btn-cancelar");
+
+function formatarValor(v){
+  if(v === null || v === undefined || v === "") return "";
+  const n = Number(v);
+  if(isNaN(n)) return "";
+  return n.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+}
+
+function parseValor(texto){
+  if(!texto) return null;
+  const limpo = texto.replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".");
+  const n = parseFloat(limpo);
+  return isNaN(n) ? null : n;
+}
+
+function escaparHtml(t){
+  return String(t || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+async function carregarItens(){
+  const { data, error } = await sb.from("itens").select("*").order("criado_em", { ascending:false });
+  if(error){
+    console.error(error);
+    alert("Não foi possível carregar os itens: " + error.message);
+    return;
+  }
+  itens = data || [];
+  renderGrade();
+  if(logado) renderAdmin();
+}
+
+function renderGrade(){
+  const termo = busca.value.trim().toLowerCase();
+  const filtrados = itens.filter(i =>
+    !termo ||
+    (i.codigo || "").toLowerCase().includes(termo) ||
+    (i.descricao || "").toLowerCase().includes(termo)
+  );
+
+  if(filtrados.length === 0){
+    grade.innerHTML = "";
+    vazio.classList.remove("oculto");
+    vazio.textContent = itens.length === 0 ? "Nenhum item cadastrado ainda." : "Nenhum item encontrado para essa busca.";
+    return;
+  }
+  vazio.classList.add("oculto");
+
+  grade.innerHTML = filtrados.map(i => `
+    <div class="card">
+      ${i.foto_url
+        ? `<img src="${escaparHtml(i.foto_url)}" alt="${escaparHtml(i.descricao)}" loading="lazy">`
+        : `<div class="sem-foto">Sem foto</div>`}
+      <div class="card-corpo">
+        <div class="codigo">${escaparHtml(i.codigo || "")}</div>
+        <div class="descricao">${escaparHtml(i.descricao || "")}</div>
+        ${i.valor !== null && i.valor !== undefined ? `<div class="valor">${formatarValor(i.valor)}</div>` : ""}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderAdmin(){
+  if(itens.length === 0){
+    listaAdmin.innerHTML = `<div class="aviso">Nenhum item cadastrado.</div>`;
+    return;
+  }
+  listaAdmin.innerHTML = itens.map(i => `
+    <div class="item-admin">
+      ${i.foto_url ? `<img src="${escaparHtml(i.foto_url)}" alt="">` : `<div class="item-admin" style="width:52px;height:52px"></div>`}
+      <div class="info">
+        ${escaparHtml(i.codigo || "")}
+        <small>${escaparHtml(i.descricao || "")} ${i.valor ? "· " + formatarValor(i.valor) : ""}</small>
+      </div>
+      <button class="btn btn-mini" data-editar="${i.id}">Editar</button>
+      <button class="btn btn-mini btn-perigo" data-excluir="${i.id}">Excluir</button>
+    </div>
+  `).join("");
+
+  listaAdmin.querySelectorAll("[data-editar]").forEach(b => {
+    b.addEventListener("click", () => editarItem(b.dataset.editar));
+  });
+  listaAdmin.querySelectorAll("[data-excluir]").forEach(b => {
+    b.addEventListener("click", () => excluirItem(b.dataset.excluir));
+  });
+}
+
+function editarItem(id){
+  const item = itens.find(i => i.id === id);
+  if(!item) return;
+  document.getElementById("item-id").value = item.id;
+  document.getElementById("codigo").value = item.codigo || "";
+  document.getElementById("descricao").value = item.descricao || "";
+  document.getElementById("valor").value = item.valor !== null && item.valor !== undefined
+    ? String(item.valor).replace(".", ",")
+    : "";
+  document.getElementById("btn-salvar").textContent = "Salvar alterações";
+  window.scrollTo({ top: painel.offsetTop, behavior:"smooth" });
+}
+
+async function excluirItem(id){
+  if(!confirm("Excluir este item?")) return;
+  const item = itens.find(i => i.id === id);
+  if(item && item.foto_url){
+    const caminho = extrairCaminhoFoto(item.foto_url);
+    if(caminho) await sb.storage.from("fotos").remove([caminho]);
+  }
+  const { error } = await sb.from("itens").delete().eq("id", id);
+  if(error){ alert("Erro ao excluir: " + error.message); return; }
+  await carregarItens();
+}
+
+function extrairCaminhoFoto(url){
+  const marcador = "/object/public/fotos/";
+  const pos = url.indexOf(marcador);
+  if(pos === -1) return null;
+  return decodeURIComponent(url.slice(pos + marcador.length));
+}
+
+async function enviarFoto(arquivo){
+  const extensao = (arquivo.name.split(".").pop() || "jpg").toLowerCase();
+  const nome = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.${extensao}`;
+  const { error } = await sb.storage.from("fotos").upload(nome, arquivo, { upsert:false });
+  if(error) throw new Error(error.message);
+  const { data } = sb.storage.from("fotos").getPublicUrl(nome);
+  return data.publicUrl;
+}
+
+function limparFormulario(){
+  document.getElementById("item-id").value = "";
+  document.getElementById("codigo").value = "";
+  document.getElementById("descricao").value = "";
+  document.getElementById("valor").value = "";
+  document.getElementById("foto").value = "";
+  document.getElementById("btn-salvar").textContent = "Salvar item";
+}
+
+function mostrarMsg(texto, tipo){
+  msgPainel.textContent = texto;
+  msgPainel.style.color = tipo === "erro" ? "#ff8f8f" : "#3ecf8e";
+  msgPainel.classList.remove("oculto");
+  setTimeout(() => msgPainel.classList.add("oculto"), 4000);
+}
+
+formLogin.addEventListener("submit", e => {
+  e.preventDefault();
+  if(document.getElementById("senha").value === SENHA_PAINEL){
+    logado = true;
+    erroSenha.classList.add("oculto");
+    formLogin.classList.add("oculto");
+    formItem.classList.remove("oculto");
+    document.getElementById("titulo-painel").textContent = "Gerenciar itens";
+    document.getElementById("senha").value = "";
+    renderAdmin();
+  } else {
+    erroSenha.classList.remove("oculto");
+  }
+});
+
+btnSair.addEventListener("click", () => {
+  logado = false;
+  formLogin.classList.remove("oculto");
+  formItem.classList.add("oculto");
+  document.getElementById("titulo-painel").textContent = "Entrar no painel";
+  limparFormulario();
+});
+
+btnCancelar.addEventListener("click", limparFormulario);
+
+formItem.addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = document.getElementById("btn-salvar");
+  btn.disabled = true;
+  btn.textContent = "Salvando...";
+
+  try {
+    const id = document.getElementById("item-id").value;
+    const codigo = document.getElementById("codigo").value.trim();
+    const descricao = document.getElementById("descricao").value.trim();
+    const valor = parseValor(document.getElementById("valor").value);
+    const arquivo = document.getElementById("foto").files[0];
+
+    let foto_url = null;
+    if(arquivo) foto_url = await enviarFoto(arquivo);
+
+    if(id){
+      const dados = { codigo, descricao, valor };
+      if(foto_url) dados.foto_url = foto_url;
+      const { error } = await sb.from("itens").update(dados).eq("id", id);
+      if(error) throw new Error(error.message);
+    } else {
+      const { error } = await sb.from("itens").insert({ codigo, descricao, valor, foto_url });
+      if(error) throw new Error(error.message);
+    }
+
+    limparFormulario();
+    await carregarItens();
+    mostrarMsg("Item salvo com sucesso.", "ok");
+  } catch(err){
+    mostrarMsg("Erro: " + err.message, "erro");
+  } finally {
+    btn.disabled = false;
+    if(!document.getElementById("item-id").value) btn.textContent = "Salvar item";
+  }
+});
+
+busca.addEventListener("input", renderGrade);
+document.getElementById("abrir-painel").addEventListener("click", () => {
+  painel.classList.add("ativo");
+});
+document.getElementById("btn-sair").addEventListener("click", () => {
+  if(!logado) painel.classList.remove("ativo");
+});
+
+carregarItens();
+</script>
+</body>
+</html>
