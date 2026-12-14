@@ -146,25 +146,6 @@
     line-height:1.45;
     flex:1;
   }
-  .qtd{
-    font-size:12px;
-    color:var(--suave);
-    letter-spacing:.06em;
-    text-transform:uppercase;
-  }
-  .qtd strong{color:var(--texto);font-size:14px}
-  .esgotado{
-    display:inline-block;
-    margin-top:4px;
-    padding:2px 8px;
-    border-radius:4px;
-    background:#5A2A2A;
-    color:#FFB4B4;
-    font-size:11px;
-    font-weight:700;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-  }
   .valor{
     font-family:var(--titulo);
     font-weight:700;
@@ -180,6 +161,81 @@
     height:3px;
     background:var(--oliva);
     margin-bottom:8px;
+  }
+  .qtd-area{
+    margin-top:8px;
+    padding-top:10px;
+    border-top:1px solid var(--card-borda);
+  }
+  .qtd-linha{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .qtd-texto{
+    font-size:12px;
+    color:var(--suave);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  .qtd-texto strong{color:var(--texto);font-size:14px}
+  .esgotado{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:4px;
+    background:#5A2A2A;
+    color:#FFB4B4;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+  }
+  .btn-link{
+    border:none;
+    background:none;
+    color:var(--oliva);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    padding:0;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    font-family:var(--texto-fonte);
+  }
+  .btn-link:hover{color:#9CAC4A}
+  .qtd-editor{
+    display:none;
+    align-items:center;
+    gap:8px;
+    margin-top:10px;
+  }
+  .qtd-editor.ativo{display:flex}
+  .qtd-editor .btn-qtd{
+    width:38px;
+    height:38px;
+    border-radius:8px;
+    border:1px solid var(--card-borda);
+    background:var(--fundo);
+    color:var(--texto);
+    font-size:20px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .qtd-editor .btn-qtd:hover{border-color:var(--oliva);color:var(--oliva)}
+  .qtd-editor .btn-qtd:disabled{opacity:.35;cursor:not-allowed}
+  .qtd-editor .num{
+    flex:1;
+    text-align:center;
+    font-family:var(--titulo);
+    font-weight:700;
+    font-size:22px;
+    padding:7px 0;
+    border-radius:8px;
+    background:var(--fundo);
+    border:1px solid var(--card-borda);
   }
   .vazio{
     color:var(--suave);
@@ -248,32 +304,6 @@
     outline:none;
   }
   .campo input:focus,.campo textarea:focus{border-color:var(--oliva)}
-  .campo-qtd{
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .campo-qtd input{
-    width:100px;
-    text-align:center;
-    font-family:var(--titulo);
-    font-size:20px;
-    font-weight:700;
-  }
-  .btn-qtd{
-    width:42px;
-    height:42px;
-    border-radius:8px;
-    border:1px solid var(--card-borda);
-    background:var(--card);
-    color:var(--texto);
-    font-size:20px;
-    line-height:1;
-    cursor:pointer;
-  }
-  .btn-qtd:hover{border-color:var(--oliva);color:var(--oliva)}
-  .btn-qtd:disabled{opacity:.35;cursor:not-allowed}
-
   .linha-itens{
     border-top:1px solid var(--card-borda);
     margin-top:24px;
@@ -285,7 +315,6 @@
     align-items:center;
     padding:10px 0;
     border-bottom:1px solid var(--card-borda);
-    flex-wrap:wrap;
   }
   .item-admin img{
     width:52px;
@@ -296,23 +325,6 @@
   }
   .item-admin .info{flex:1;min-width:150px;font-size:14px}
   .item-admin .info small{display:block;color:var(--suave);font-size:12px}
-  .qtd-admin{
-    display:flex;
-    align-items:center;
-    gap:6px;
-  }
-  .qtd-admin .num{
-    min-width:34px;
-    text-align:center;
-    font-family:var(--titulo);
-    font-weight:700;
-    font-size:18px;
-  }
-  .qtd-admin .btn-qtd{
-    width:34px;
-    height:34px;
-    font-size:16px;
-  }
   .btn-mini{
     padding:6px 10px;
     font-size:12px;
@@ -380,12 +392,9 @@
       <input id="valor" type="text" inputmode="decimal" placeholder="0,00">
     </div>
     <div class="campo">
-      <label for="quantidade">Quantidade</label>
-      <div class="campo-qtd">
-        <button type="button" class="btn-qtd" id="btn-menos" aria-label="Diminuir quantidade">−</button>
-        <input id="quantidade" type="number" min="0" step="1" value="0" inputmode="numeric">
-        <button type="button" class="btn-qtd" id="btn-mais" aria-label="Aumentar quantidade">+</button>
-      </div>
+      <label for="quantidade">Quantidade inicial</label>
+      <input id="quantidade" type="number" min="0" step="1" value="0" inputmode="numeric">
+      <div class="aviso">Depois de salvar, você também pode ajustar a quantidade clicando no card na página.</div>
     </div>
     <div class="campo">
       <label for="foto">Foto</label>
@@ -415,6 +424,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
 let itens = [];
 let logado = false;
+let cardEmEdicao = null;
 
 const grade = document.getElementById("grade");
 const vazio = document.getElementById("vazio");
@@ -429,8 +439,6 @@ const listaAdmin = document.getElementById("lista-admin");
 const btnCancelar = document.getElementById("btn-cancelar");
 const logoEl = document.getElementById("logo");
 const campoQtd = document.getElementById("quantidade");
-const btnMais = document.getElementById("btn-mais");
-const btnMenos = document.getElementById("btn-menos");
 
 function aplicarLogo(){
   if(!LOGO_URL) return;
@@ -502,20 +510,68 @@ function renderGrade(){
 
   grade.innerHTML = filtrados.map(i => {
     const q = Number(i.quantidade || 0);
+    const editando = cardEmEdicao === i.id;
     return `
-    <div class="card">
+    <div class="card" data-card="${i.id}">
       ${i.foto_url
         ? `<img src="${escaparHtml(i.foto_url)}" alt="${escaparHtml(i.descricao)}" loading="lazy">`
         : `<div class="sem-foto">Sem foto</div>`}
       <div class="card-corpo">
         <div class="codigo">${escaparHtml(i.codigo || "")}</div>
         <div class="descricao">${escaparHtml(i.descricao || "")}</div>
-        <div class="qtd">Qtd: <strong>${q}</strong></div>
-        ${q === 0 ? `<span class="esgotado">Esgotado</span>` : ""}
         ${i.valor !== null && i.valor !== undefined ? `<div class="valor">${formatarValor(i.valor)}</div>` : ""}
+        <div class="qtd-area">
+          <div class="qtd-linha">
+            <div class="qtd-texto">Qtd: <strong>${q}</strong></div>
+            ${q === 0 ? `<span class="esgotado">Esgotado</span>` : ""}
+            <button class="btn-link" data-alterar="${i.id}">${editando ? "Fechar" : "Alterar quantidade"}</button>
+          </div>
+          <div class="qtd-editor ${editando ? "ativo" : ""}">
+            <button class="btn-qtd" data-qtd-menos="${i.id}" ${q <= 0 ? "disabled" : ""}>−</button>
+            <div class="num">${q}</div>
+            <button class="btn-qtd" data-qtd-mais="${i.id}">+</button>
+          </div>
+        </div>
       </div>
     </div>
   `;}).join("");
+
+  grade.querySelectorAll("[data-alterar]").forEach(b => {
+    b.addEventListener("click", () => {
+      if(!logado){
+        abrirPainelComAviso();
+        return;
+      }
+      const id = b.dataset.alterar;
+      cardEmEdicao = (cardEmEdicao === id) ? null : id;
+      renderGrade();
+    });
+  });
+
+  grade.querySelectorAll("[data-qtd-mais]").forEach(b => {
+    b.addEventListener("click", () => alterarQtd(b.dataset.qtdMais, 1));
+  });
+  grade.querySelectorAll("[data-qtd-menos]").forEach(b => {
+    b.addEventListener("click", () => alterarQtd(b.dataset.qtdMenos, -1));
+  });
+}
+
+function abrirPainelComAviso(){
+  painel.classList.add("ativo");
+  erroSenha.textContent = "Entre com a senha para alterar quantidades.";
+  erroSenha.classList.remove("oculto");
+  window.scrollTo({ top: painel.offsetTop, behavior:"smooth" });
+}
+
+async function alterarQtd(id, delta){
+  const item = itens.find(i => i.id === id);
+  if(!item) return;
+  const atual = Number(item.quantidade || 0);
+  const nova = Math.max(0, atual + delta);
+  if(nova === atual) return;
+  const { error } = await sb.from("itens").update({ quantidade: nova }).eq("id", id);
+  if(error){ alert("Erro ao alterar quantidade: " + error.message); return; }
+  await carregarItens();
 }
 
 function renderAdmin(){
@@ -530,12 +586,7 @@ function renderAdmin(){
       ${i.foto_url ? `<img src="${escaparHtml(i.foto_url)}" alt="">` : `<div style="width:52px;height:52px;background:#22262A;border-radius:6px"></div>`}
       <div class="info">
         ${escaparHtml(i.codigo || "")}
-        <small>${escaparHtml(i.descricao || "")} ${i.valor ? "· " + formatarValor(i.valor) : ""}</small>
-      </div>
-      <div class="qtd-admin">
-        <button class="btn-qtd" data-qtd-menos="${i.id}" aria-label="Diminuir">−</button>
-        <span class="num">${q}</span>
-        <button class="btn-qtd" data-qtd-mais="${i.id}" aria-label="Aumentar">+</button>
+        <small>${escaparHtml(i.descricao || "")} ${i.valor ? "· " + formatarValor(i.valor) : ""} · Qtd ${q}</small>
       </div>
       <button class="btn btn-mini" data-editar="${i.id}">Editar</button>
       <button class="btn btn-mini btn-perigo" data-excluir="${i.id}">Excluir</button>
@@ -548,22 +599,6 @@ function renderAdmin(){
   listaAdmin.querySelectorAll("[data-excluir]").forEach(b => {
     b.addEventListener("click", () => excluirItem(b.dataset.excluir));
   });
-  listaAdmin.querySelectorAll("[data-qtd-mais]").forEach(b => {
-    b.addEventListener("click", () => alterarQtd(b.dataset.qtdMais, 1));
-  });
-  listaAdmin.querySelectorAll("[data-qtd-menos]").forEach(b => {
-    b.addEventListener("click", () => alterarQtd(b.dataset.qtdMenos, -1));
-  });
-}
-
-async function alterarQtd(id, delta){
-  const item = itens.find(i => i.id === id);
-  if(!item) return;
-  const nova = Math.max(0, Number(item.quantidade || 0) + delta);
-  if(nova === Number(item.quantidade || 0)) return;
-  const { error } = await sb.from("itens").update({ quantidade: nova }).eq("id", id);
-  if(error){ alert("Erro ao alterar quantidade: " + error.message); return; }
-  await carregarItens();
 }
 
 function editarItem(id){
@@ -615,15 +650,6 @@ function mostrarMsg(texto, tipo){
   setTimeout(() => msgPainel.classList.add("oculto"), 4000);
 }
 
-btnMais.addEventListener("click", () => {
-  const atual = parseInt(campoQtd.value, 10) || 0;
-  campoQtd.value = atual + 1;
-});
-btnMenos.addEventListener("click", () => {
-  const atual = parseInt(campoQtd.value, 10) || 0;
-  campoQtd.value = Math.max(0, atual - 1);
-});
-
 formLogin.addEventListener("submit", e => {
   e.preventDefault();
   if(document.getElementById("senha").value === SENHA_PAINEL){
@@ -634,17 +660,21 @@ formLogin.addEventListener("submit", e => {
     document.getElementById("titulo-painel").textContent = "Gerenciar itens";
     document.getElementById("senha").value = "";
     renderAdmin();
+    renderGrade();
   } else {
+    erroSenha.textContent = "Senha incorreta.";
     erroSenha.classList.remove("oculto");
   }
 });
 
 btnSair.addEventListener("click", () => {
   logado = false;
+  cardEmEdicao = null;
   formLogin.classList.remove("oculto");
   formItem.classList.add("oculto");
   document.getElementById("titulo-painel").textContent = "Entrar no painel";
   limparFormulario();
+  renderGrade();
 });
 
 btnCancelar.addEventListener("click", limparFormulario);
