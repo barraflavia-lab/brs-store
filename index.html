@@ -93,6 +93,32 @@
   .busca:focus{border-color:var(--oliva)}
   .busca::placeholder{color:var(--suave)}
 
+  .filtros{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .filtros select{
+    flex:1;
+    min-width:170px;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid var(--card-borda);
+    background:var(--card);
+    color:var(--texto);
+    font-size:14px;
+    font-family:var(--texto-fonte);
+    outline:none;
+    cursor:pointer;
+  }
+  .filtros select:focus{border-color:var(--oliva)}
+  .contador{
+    font-size:12px;
+    color:var(--suave);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+
   main{max-width:1200px;margin:0 auto;padding:20px}
   .grade{
     display:grid;
@@ -407,6 +433,27 @@
       </div>
     </div>
     <input id="busca" class="busca" type="search" placeholder="Buscar por código ou descrição...">
+    <div class="filtros">
+      <select id="ordenar" aria-label="Ordenar">
+        <option value="recentes">Mais recentes</option>
+        <option value="codigo-az">Código (A–Z)</option>
+        <option value="codigo-za">Código (Z–A)</option>
+        <option value="descricao-az">Descrição (A–Z)</option>
+        <option value="descricao-za">Descrição (Z–A)</option>
+        <option value="preco-asc">Menor preço</option>
+        <option value="preco-desc">Maior preço</option>
+        <option value="qtd-asc">Menor quantidade</option>
+        <option value="qtd-desc">Maior quantidade</option>
+      </select>
+      <select id="filtrar" aria-label="Filtrar">
+        <option value="todos">Todos os itens</option>
+        <option value="com-foto">Só com foto</option>
+        <option value="sem-foto">Sem foto</option>
+        <option value="em-estoque">Só em estoque</option>
+        <option value="esgotados">Só esgotados</option>
+      </select>
+    </div>
+    <div class="contador" id="contador"></div>
   </div>
 </header>
 
@@ -534,6 +581,9 @@ let itemAberto = null;
 const grade = document.getElementById("grade");
 const vazio = document.getElementById("vazio");
 const busca = document.getElementById("busca");
+const ordenar = document.getElementById("ordenar");
+const filtrar = document.getElementById("filtrar");
+const contador = document.getElementById("contador");
 const painel = document.getElementById("painel");
 const formLogin = document.getElementById("form-login");
 const formItem = document.getElementById("form-item");
@@ -568,6 +618,10 @@ function aplicarLogo(){
   logoEl.src = LOGO_URL;
   logoEl.classList.remove("oculto");
   logoEl.onerror = () => logoEl.classList.add("oculto");
+}
+
+function normalizar(t){
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 function formatarValor(v){
@@ -616,21 +670,55 @@ async function carregarItens(){
   if(itemAberto) abrirDetalhe(itemAberto, false);
 }
 
+function ordenarLista(lista){
+  const modo = ordenar.value;
+  const copia = lista.slice();
+  const porCodigo = (a,b) => normalizar(a.codigo).localeCompare(normalizar(b.codigo));
+  const porDescricao = (a,b) => normalizar(a.descricao).localeCompare(normalizar(b.descricao));
+  const num = v => v === null || v === undefined ? 0 : Number(v);
+
+  switch(modo){
+    case "codigo-az": copia.sort(porCodigo); break;
+    case "codigo-za": copia.sort((a,b) => porCodigo(b,a)); break;
+    case "descricao-az": copia.sort(porDescricao); break;
+    case "descricao-za": copia.sort((a,b) => porDescricao(b,a)); break;
+    case "preco-asc": copia.sort((a,b) => num(a.valor) - num(b.valor)); break;
+    case "preco-desc": copia.sort((a,b) => num(b.valor) - num(a.valor)); break;
+    case "qtd-asc": copia.sort((a,b) => num(a.quantidade) - num(b.quantidade)); break;
+    case "qtd-desc": copia.sort((a,b) => num(b.quantidade) - num(a.quantidade)); break;
+    default: break;
+  }
+  return copia;
+}
+
 function renderGrade(){
-  const termo = busca.value.trim().toLowerCase();
-  const filtrados = itens.filter(i =>
-    !termo ||
-    (i.codigo || "").toLowerCase().includes(termo) ||
-    (i.descricao || "").toLowerCase().includes(termo)
-  );
+  const termo = normalizar(busca.value.trim());
+  const filtro = filtrar.value;
+
+  let filtrados = itens.filter(i => {
+    const bateBusca = !termo ||
+      normalizar(i.codigo).includes(termo) ||
+      normalizar(i.descricao).includes(termo);
+    if(!bateBusca) return false;
+    const q = Number(i.quantidade || 0);
+    if(filtro === "com-foto") return !!i.foto_url;
+    if(filtro === "sem-foto") return !i.foto_url;
+    if(filtro === "em-estoque") return q > 0;
+    if(filtro === "esgotados") return q === 0;
+    return true;
+  });
+
+  filtrados = ordenarLista(filtrados);
 
   if(filtrados.length === 0){
     grade.innerHTML = "";
     vazio.classList.remove("oculto");
-    vazio.textContent = itens.length === 0 ? "Nenhum item cadastrado ainda." : "Nenhum item encontrado para essa busca.";
+    vazio.textContent = itens.length === 0 ? "Nenhum item cadastrado ainda." : "Nenhum item encontrado com esses critérios.";
+    contador.textContent = "";
     return;
   }
   vazio.classList.add("oculto");
+  contador.textContent = `${filtrados.length} de ${itens.length} ${itens.length === 1 ? "item" : "itens"}`;
 
   grade.innerHTML = filtrados.map(i => {
     const q = Number(i.quantidade || 0);
@@ -938,6 +1026,9 @@ formItem.addEventListener("submit", async e => {
 });
 
 busca.addEventListener("input", renderGrade);
+ordenar.addEventListener("change", renderGrade);
+filtrar.addEventListener("change", renderGrade);
+
 document.getElementById("abrir-painel").addEventListener("click", () => {
   painel.classList.add("ativo");
 });
