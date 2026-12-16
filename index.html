@@ -260,7 +260,7 @@
     letter-spacing:.08em;
     margin-bottom:6px;
   }
-  .campo input,.campo textarea{
+  .campo input,.campo textarea,.campo select{
     width:100%;
     padding:11px 13px;
     border-radius:8px;
@@ -271,7 +271,8 @@
     font-family:var(--texto-fonte);
     outline:none;
   }
-  .campo input:focus,.campo textarea:focus{border-color:var(--oliva)}
+  .campo input:focus,.campo textarea:focus,.campo select:focus{border-color:var(--oliva)}
+  .campo select{cursor:pointer}
   .linha-itens{
     border-top:1px solid var(--card-borda);
     margin-top:24px;
@@ -409,15 +410,26 @@
     outline:none;
   }
   .qtd-grande input.num:focus{border-color:var(--oliva)}
+  .qtd-grande .unidade-sufixo{
+    font-family:var(--titulo);
+    font-weight:500;
+    font-size:15px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--oliva);
+  }
   .detalhe-editar{margin-top:16px;padding-top:16px;border-top:1px solid var(--card-borda)}
   .detalhe-editar .campo label{font-size:11px}
-  .detalhe-editar .campo input,.detalhe-editar .campo textarea{padding:10px 12px;font-size:14px}
+  .detalhe-editar .campo input,.detalhe-editar .campo textarea,.detalhe-editar .campo select{padding:10px 12px;font-size:14px}
   .detalhe-acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .linha-dupla{display:flex;gap:10px}
+  .linha-dupla .campo{flex:1}
 
   @media (max-width:420px){
     .marca img{height:48px;max-width:76px}
     .marca-texto h1{font-size:24px}
     .qtd-grande input.num{width:90px;font-size:20px}
+    .linha-dupla{flex-direction:column;gap:0}
   }
 </style>
 </head>
@@ -492,11 +504,30 @@
       <label for="valor">Valor (R$)</label>
       <input id="valor" type="text" inputmode="decimal" placeholder="0,00">
     </div>
-    <div class="campo">
-      <label for="quantidade">Quantidade inicial</label>
-      <input id="quantidade" type="number" min="0" step="1" value="0" inputmode="numeric">
-      <div class="aviso">Depois de salvar, clique no item na página para ajustar a quantidade.</div>
+    <div class="linha-dupla">
+      <div class="campo">
+        <label for="quantidade">Quantidade inicial</label>
+        <input id="quantidade" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </div>
+      <div class="campo">
+        <label for="unidade">Unidade</label>
+        <select id="unidade">
+          <option value="un">Unidade(s)</option>
+          <option value="m">Metro</option>
+          <option value="kg">Quilo</option>
+          <option value="par">Par</option>
+          <option value="cx">Caixa</option>
+          <option value="pct">Pacote</option>
+          <option value="L">Litro</option>
+          <option value="outra">Outra...</option>
+        </select>
+      </div>
     </div>
+    <div class="campo oculto" id="campo-unidade-outra">
+      <label for="unidade-outra">Digite a unidade</label>
+      <input id="unidade-outra" type="text" maxlength="20" placeholder="Ex.: rolo, dúzia, barra">
+    </div>
+    <div class="aviso" id="aviso-qtd" style="margin-top:-6px;margin-bottom:10px">Depois de salvar, clique no item na página para ajustar a quantidade.</div>
     <div class="campo">
       <label for="foto">Foto</label>
       <input id="foto" type="file" accept="image/*">
@@ -534,6 +565,7 @@
       <div class="qtd-grande">
         <button class="btn-qtd" id="d-menos" aria-label="Diminuir">−</button>
         <input class="num" id="d-qtd" type="number" min="0" step="1" inputmode="numeric" value="0" readonly>
+        <span class="unidade-sufixo" id="d-unidade-sufixo">un</span>
         <button class="btn-qtd" id="d-mais" aria-label="Aumentar">+</button>
         <span class="esgotado oculto" id="d-esgotado">Esgotado</span>
       </div>
@@ -551,6 +583,23 @@
       <div class="campo">
         <label for="d-valor-input">Valor (R$)</label>
         <input id="d-valor-input" type="text" inputmode="decimal">
+      </div>
+      <div class="campo">
+        <label for="d-unidade-select">Unidade</label>
+        <select id="d-unidade-select">
+          <option value="un">Unidade(s)</option>
+          <option value="m">Metro</option>
+          <option value="kg">Quilo</option>
+          <option value="par">Par</option>
+          <option value="cx">Caixa</option>
+          <option value="pct">Pacote</option>
+          <option value="L">Litro</option>
+          <option value="outra">Outra...</option>
+        </select>
+      </div>
+      <div class="campo oculto" id="d-campo-unidade-outra">
+        <label for="d-unidade-outra-input">Digite a unidade</label>
+        <input id="d-unidade-outra-input" type="text" maxlength="20">
       </div>
       <div class="campo">
         <label for="d-foto-input">Trocar foto</label>
@@ -571,6 +620,16 @@ const SUPABASE_URL = "https://jxrvehntnookxqnqdbbn.supabase.co";
 const SUPABASE_ANON = "sb_publishable_zYrZX3kuguBLRuN5SifvWQ_mxMxPKmZ";
 const SENHA_PAINEL = "Fbarra1204";
 const LOGO_URL = "https://jxrvehntnookxqnqdbbn.supabase.co/storage/v1/object/public/fotos/logo-brs-store.png";
+
+const UNIDADES = {
+  un: { sigla: "un", rotulo: "Unidade(s)" },
+  m: { sigla: "m", rotulo: "Metro" },
+  kg: { sigla: "kg", rotulo: "Quilo" },
+  par: { sigla: "par", rotulo: "Par" },
+  cx: { sigla: "cx", rotulo: "Caixa" },
+  pct: { sigla: "pct", rotulo: "Pacote" },
+  L: { sigla: "L", rotulo: "Litro" }
+};
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
@@ -594,6 +653,9 @@ const listaAdmin = document.getElementById("lista-admin");
 const btnCancelar = document.getElementById("btn-cancelar");
 const logoEl = document.getElementById("logo");
 const campoQtd = document.getElementById("quantidade");
+const campoUnidade = document.getElementById("unidade");
+const campoUnidadeOutra = document.getElementById("campo-unidade-outra");
+const inputUnidadeOutra = document.getElementById("unidade-outra");
 
 const detalheBg = document.getElementById("detalhe-bg");
 const dCodigo = document.getElementById("d-codigo");
@@ -601,6 +663,7 @@ const dFoto = document.getElementById("d-foto");
 const dDescricao = document.getElementById("d-descricao");
 const dValor = document.getElementById("d-valor");
 const dQtd = document.getElementById("d-qtd");
+const dUnidadeSufixo = document.getElementById("d-unidade-sufixo");
 const dMenos = document.getElementById("d-menos");
 const dMais = document.getElementById("d-mais");
 const dEsgotado = document.getElementById("d-esgotado");
@@ -608,6 +671,9 @@ const dEditar = document.getElementById("d-editar");
 const dCodigoInput = document.getElementById("d-codigo-input");
 const dDescricaoInput = document.getElementById("d-descricao-input");
 const dValorInput = document.getElementById("d-valor-input");
+const dUnidadeSelect = document.getElementById("d-unidade-select");
+const dCampoUnidadeOutra = document.getElementById("d-campo-unidade-outra");
+const dUnidadeOutraInput = document.getElementById("d-unidade-outra-input");
 const dFotoInput = document.getElementById("d-foto-input");
 const dSalvar = document.getElementById("d-salvar");
 const dExcluir = document.getElementById("d-excluir");
@@ -640,6 +706,39 @@ function parseValor(texto){
 
 function escaparHtml(t){
   return String(t || "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function siglaUnidade(valor){
+  const v = String(valor || "").trim();
+  if(!v) return "un";
+  if(UNIDADES[v]) return UNIDADES[v].sigla;
+  return v;
+}
+
+function nomeUnidade(valor){
+  const v = String(valor || "").trim();
+  if(!v) return "Unidade(s)";
+  if(UNIDADES[v]) return UNIDADES[v].rotulo;
+  return v;
+}
+
+function preencherSelectUnidade(selectEl, valor){
+  const v = String(valor || "un");
+  if(UNIDADES[v]){
+    selectEl.value = v;
+  } else {
+    selectEl.value = "outra";
+  }
+}
+
+function alternarUnidadeOutra(selectEl, campoOutro, inputOutro, valorAtual){
+  if(selectEl.value === "outra"){
+    campoOutro.classList.remove("oculto");
+    if(valorAtual && !UNIDADES[valorAtual]) inputOutro.value = valorAtual;
+  } else {
+    campoOutro.classList.add("oculto");
+    inputOutro.value = "";
+  }
 }
 
 function extrairCaminhoFoto(url){
@@ -722,6 +821,7 @@ function renderGrade(){
 
   grade.innerHTML = filtrados.map(i => {
     const q = Number(i.quantidade || 0);
+    const u = siglaUnidade(i.unidade);
     return `
     <div class="card" data-card="${i.id}">
       ${i.foto_url
@@ -730,7 +830,7 @@ function renderGrade(){
       <div class="card-corpo">
         <div class="codigo">${escaparHtml(i.codigo || "")}</div>
         <div class="descricao">${escaparHtml(i.descricao || "")}</div>
-        <div class="qtd">Qtd: <strong>${q}</strong>${q === 0 ? `<span class="esgotado">Esgotado</span>` : ""}</div>
+        <div class="qtd">Qtd: <strong>${q} ${escaparHtml(u)}</strong>${q === 0 ? `<span class="esgotado">Esgotado</span>` : ""}</div>
         ${i.valor !== null && i.valor !== undefined ? `<div class="valor">${formatarValor(i.valor)}</div>` : ""}
       </div>
     </div>
@@ -755,6 +855,7 @@ function abrirDetalhe(id, rolar){
   dMenos.disabled = q <= 0 || !logado;
   dMais.disabled = !logado;
   dEsgotado.classList.toggle("oculto", q > 0);
+  dUnidadeSufixo.textContent = siglaUnidade(item.unidade);
 
   if(item.foto_url){
     dFoto.src = item.foto_url;
@@ -770,6 +871,8 @@ function abrirDetalhe(id, rolar){
     dValorInput.value = item.valor !== null && item.valor !== undefined
       ? String(item.valor).replace(".", ",")
       : "";
+    preencherSelectUnidade(dUnidadeSelect, item.unidade);
+    alternarUnidadeOutra(dUnidadeSelect, dCampoUnidadeOutra, dUnidadeOutraInput, String(item.unidade || ""));
     dFotoInput.value = "";
     dMsg.classList.add("oculto");
   } else {
@@ -820,6 +923,14 @@ function mostrarDetalheMsg(texto, tipo){
   setTimeout(() => dMsg.classList.add("oculto"), 4000);
 }
 
+function lerUnidade(selectEl, inputOutro){
+  if(selectEl.value === "outra"){
+    const v = inputOutro.value.trim();
+    return v || "un";
+  }
+  return selectEl.value;
+}
+
 dMenos.addEventListener("click", () => alterarQtdDetalhe(-1));
 dMais.addEventListener("click", () => alterarQtdDetalhe(1));
 document.getElementById("d-fechar").addEventListener("click", fecharDetalhe);
@@ -833,6 +944,10 @@ dQtd.addEventListener("change", () => {
   dEsgotado.classList.toggle("oculto", q > 0);
 });
 
+dUnidadeSelect.addEventListener("change", () => {
+  alternarUnidadeOutra(dUnidadeSelect, dCampoUnidadeOutra, dUnidadeOutraInput, "");
+});
+
 dSalvar.addEventListener("click", async () => {
   if(!itemAberto) return;
   const item = itens.find(i => i.id === itemAberto);
@@ -844,9 +959,10 @@ dSalvar.addEventListener("click", async () => {
     const descricao = dDescricaoInput.value.trim();
     const valor = parseValor(dValorInput.value);
     const quantidade = valorQtdAtual();
+    const unidade = lerUnidade(dUnidadeSelect, dUnidadeOutraInput);
     const arquivo = dFotoInput.files[0];
 
-    const dados = { codigo, descricao, valor, quantidade };
+    const dados = { codigo, descricao, valor, quantidade, unidade };
     if(arquivo){
       const fotoNova = await enviarFoto(arquivo);
       dados.foto_url = fotoNova;
@@ -886,12 +1002,13 @@ function renderAdmin(){
   }
   listaAdmin.innerHTML = itens.map(i => {
     const q = Number(i.quantidade || 0);
+    const u = siglaUnidade(i.unidade);
     return `
     <div class="item-admin">
       ${i.foto_url ? `<img src="${escaparHtml(i.foto_url)}" alt="">` : `<div style="width:52px;height:52px;background:#22262A;border-radius:6px"></div>`}
       <div class="info">
         ${escaparHtml(i.codigo || "")}
-        <small>${escaparHtml(i.descricao || "")} ${i.valor ? "· " + formatarValor(i.valor) : ""} · Qtd ${q}</small>
+        <small>${escaparHtml(i.descricao || "")} ${i.valor ? "· " + formatarValor(i.valor) : ""} · Qtd ${q} ${escaparHtml(u)}</small>
       </div>
       <button class="btn btn-mini" data-editar="${i.id}">Editar</button>
       <button class="btn btn-mini btn-perigo" data-excluir="${i.id}">Excluir</button>
@@ -916,6 +1033,8 @@ function editarItem(id){
     ? String(item.valor).replace(".", ",")
     : "";
   campoQtd.value = Number(item.quantidade || 0);
+  preencherSelectUnidade(campoUnidade, item.unidade);
+  alternarUnidadeOutra(campoUnidade, campoUnidadeOutra, inputUnidadeOutra, String(item.unidade || ""));
   document.getElementById("btn-salvar").textContent = "Salvar alterações";
   window.scrollTo({ top: painel.offsetTop, behavior:"smooth" });
 }
@@ -935,6 +1054,9 @@ function limparFormulario(){
   document.getElementById("descricao").value = "";
   document.getElementById("valor").value = "";
   campoQtd.value = 0;
+  campoUnidade.value = "un";
+  campoUnidadeOutra.classList.add("oculto");
+  inputUnidadeOutra.value = "";
   document.getElementById("foto").value = "";
   document.getElementById("btn-salvar").textContent = "Salvar item";
 }
@@ -945,6 +1067,10 @@ function mostrarMsg(texto, tipo){
   msgPainel.classList.remove("oculto");
   setTimeout(() => msgPainel.classList.add("oculto"), 4000);
 }
+
+campoUnidade.addEventListener("change", () => {
+  alternarUnidadeOutra(campoUnidade, campoUnidadeOutra, inputUnidadeOutra, "");
+});
 
 formLogin.addEventListener("submit", e => {
   e.preventDefault();
@@ -986,12 +1112,13 @@ formItem.addEventListener("submit", async e => {
     const descricao = document.getElementById("descricao").value.trim();
     const valor = parseValor(document.getElementById("valor").value);
     const quantidade = Math.max(0, parseInt(campoQtd.value, 10) || 0);
+    const unidade = lerUnidade(campoUnidade, inputUnidadeOutra);
     const arquivo = document.getElementById("foto").files[0];
 
     if(id){
       const antigo = itens.find(i => i.id === id);
       const fotoAntiga = antigo ? antigo.foto_url : null;
-      const dados = { codigo, descricao, valor, quantidade };
+      const dados = { codigo, descricao, valor, quantidade, unidade };
 
       if(arquivo){
         const fotoNova = await enviarFoto(arquivo);
@@ -1007,7 +1134,7 @@ formItem.addEventListener("submit", async e => {
     } else {
       let foto_url = null;
       if(arquivo) foto_url = await enviarFoto(arquivo);
-      const { error } = await sb.from("itens").insert({ codigo, descricao, valor, quantidade, foto_url });
+      const { error } = await sb.from("itens").insert({ codigo, descricao, valor, quantidade, unidade, foto_url });
       if(error){
         if(foto_url) await apagarFotoDoBucket(foto_url);
         throw new Error(error.message);
