@@ -359,6 +359,20 @@
     display:block;
     margin-bottom:16px;
   }
+  .detalhe-sem-foto{
+    width:100%;
+    height:150px;
+    background:#22262A;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--suave);
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
   .detalhe-info{margin-bottom:4px}
   .detalhe-info .rotulo{
     font-size:11px;
@@ -552,6 +566,7 @@
       <button class="btn-fechar" id="d-fechar" aria-label="Fechar">×</button>
     </div>
     <img id="d-foto" class="detalhe-foto oculto" alt="">
+    <div id="d-sem-foto" class="detalhe-sem-foto oculto">Sem foto</div>
     <div class="detalhe-info">
       <div class="rotulo">Descrição</div>
       <div class="conteudo" id="d-descricao"></div>
@@ -660,6 +675,7 @@ const inputUnidadeOutra = document.getElementById("unidade-outra");
 const detalheBg = document.getElementById("detalhe-bg");
 const dCodigo = document.getElementById("d-codigo");
 const dFoto = document.getElementById("d-foto");
+const dSemFoto = document.getElementById("d-sem-foto");
 const dDescricao = document.getElementById("d-descricao");
 const dValor = document.getElementById("d-valor");
 const dQtd = document.getElementById("d-qtd");
@@ -841,6 +857,18 @@ function renderGrade(){
   });
 }
 
+function atualizarFotoDetalhe(url){
+  if(url){
+    dFoto.src = url;
+    dFoto.classList.remove("oculto");
+    dSemFoto.classList.add("oculto");
+  } else {
+    dFoto.removeAttribute("src");
+    dFoto.classList.add("oculto");
+    dSemFoto.classList.remove("oculto");
+  }
+}
+
 function abrirDetalhe(id, rolar){
   const item = itens.find(i => i.id === id);
   if(!item) return;
@@ -857,12 +885,7 @@ function abrirDetalhe(id, rolar){
   dEsgotado.classList.toggle("oculto", q > 0);
   dUnidadeSufixo.textContent = siglaUnidade(item.unidade);
 
-  if(item.foto_url){
-    dFoto.src = item.foto_url;
-    dFoto.classList.remove("oculto");
-  } else {
-    dFoto.classList.add("oculto");
-  }
+  atualizarFotoDetalhe(item.foto_url || null);
 
   if(logado){
     dEditar.classList.remove("oculto");
@@ -1147,8 +1170,7 @@ formItem.addEventListener("submit", async e => {
   } catch(err){
     mostrarMsg("Erro: " + err.message, "erro");
   } finally {
-    btn.disabled = false;
-    if(!document.getElementById("item-id").value) btn.textContent = "Salvar item";
+    btn.disabled = true === false ? true : btn.disabled;
   }
 });
 
