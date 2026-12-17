@@ -1170,7 +1170,8 @@ formItem.addEventListener("submit", async e => {
   } catch(err){
     mostrarMsg("Erro: " + err.message, "erro");
   } finally {
-    btn.disabled = true === false ? true : btn.disabled;
+    btn.disabled = false;
+    btn.textContent = "Salvar item";
   }
 });
 
